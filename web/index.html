@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly a capsule home from the Moon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stage">
+  <canvas id="gl" aria-label="3D view of the capsule entering the atmosphere"></canvas>
+  <header><h1>Home from the Moon</h1><p id="lede"></p></header>
+  <div id="call" role="status"></div>
+  <dl id="tele"></dl>
+  <aside id="know">
+    <h2>Where it thinks it is</h2>
+    <p id="fix"></p>
+    <canvas id="err" aria-label="Position error over time"></canvas>
+    <p class="key"><span class="real">real error</span><span class="says">what the filter expects</span></p>
+    <h2 id="rollh">Roll</h2>
+    <canvas id="dial" tabindex="0" aria-label="Roll angle of the capsule"></canvas>
+    <p id="rollp"></p>
+  </aside>
+  <div id="inset"><span id="maph"></span><button id="swap">Enlarge map</button></div>
+  <div id="end" role="status"></div>
+  <canvas id="line" aria-label="Height over the whole flight, with the radio blackout shaded"></canvas>
+  <div id="bar">
+    <button id="go" class="main">Start over</button><button id="pause">Pause</button>
+    <label>Coming from <select id="mission"><option value="moon">the Moon</option><option value="skip">the Moon, with a skip</option><option value="station">a space station</option></select></label>
+    <label>Steering <select id="guide"><option value="predict">Predict and correct</option><option value="follow">Apollo's fixed plan</option><option value="hand">You</option><option value="plan">Nobody</option></select></label>
+    <label>Entry angle <input id="angle" type="range" min="-1.5" max="1.5" step="0.1" value="0"><output id="anglev"></output></label>
+    <label>Air <input id="air" type="range" min="0.6" max="1.4" step="0.05" value="1"><output id="airv"></output></label>
+    <span class="break"><button data-f="gps" aria-pressed="false">Kill GPS</button><button data-f="cheap" aria-pressed="false">Cheap motion sensor</button><button data-f="lift" aria-pressed="false">Lose 25% lift</button></span>
+    <label>Speed <select id="speed"><option>1</option><option selected>5</option><option>15</option><option>40</option></select>x</label>
+    <button id="many">120 flights at once</button>
+  </div>
+</section>
+<main>
+  <section id="apollo"><div><h2>Does the physics match real flights?</h2><p>NASA published how each crewed Apollo capsule entered: position, speed, angle, weight. I fed those numbers in and steered for the real splash point.</p><p id="apollotext"></p></div><div id="apollochart"></div></section>
+  <section id="scores"><div><h2>How close does it land?</h2><p id="scoretext"></p><div id="scatter"></div></div><div id="table"></div></section>
+  <section id="keyhole"><div><h2>How narrow is the way in?</h2><p id="keytext"></p></div><div id="keychart"></div></section>
+  <section id="how"><h2>How it works</h2><div class="cols">
+    <div><h3>Falling</h3><p>Gravity from a flattened, turning Earth. Air from the 1976 US Standard Atmosphere, with random error and wind the computer is not told about. The capsule makes a little lift, 0.3 of its drag, by flying tilted. Rolling points that lift up, down or sideways, and that is the only steering it has.</p></div>
+    <div><h3>Blackout</h3><p>Air behind the shock wave reaches 11,000 K and breaks into ions and free electrons. I solve that chemistry from quantum energy levels for nine kinds of particle. Above a certain electron density, radio cannot get through.</p></div>
+    <div><h3>Knowing where it is</h3><p>A Kalman filter tracks 16 errors: position, speed, platform tilt, two kinds of sensor drift, and how wrong the air forecast is. In blackout it adds up motion sensor readings, and uses drag as an altimeter: thicker air than expected means lower, or a denser day.</p></div>
+    <div><h3>Steering</h3><p>Once a second, <b>predict and correct</b> simulates the rest of the flight several times and picks the roll that lands on target. <b>Apollo's fixed plan</b> follows a path worked out in advance and corrects small departures from it. Both roll from side to side to cancel sideways drift.</p></div>
+  </div></section>
+  <section id="limits"><h2>What this is not</h2><p id="limittext"></p></section>
+  <footer>Physics, chemistry, filter and steering are plain JavaScript with no libraries. three.js draws the picture. Earth image: NASA Blue Marble. Apollo data: NASA SP-2000-4029. Built with AI assistance.</footer>
+</main>
+<script src="three.js"></script><script src="earth.js"></script><script src="../sim.js"></script><script src="../flight.js"></script><script src="results.js"></script>
+<script src="scene.js"></script><script src="view.js"></script><script src="charts.js"></script>
+</body>
+</html>

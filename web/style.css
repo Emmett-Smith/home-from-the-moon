@@ -1,0 +1,40 @@
+@font-face { font-family: Barlow; src: url(barlow-400.ttf); font-weight: 400; }
+@font-face { font-family: Barlow; src: url(barlow-600.ttf); font-weight: 600; }
+:root { --ink: #f4eee4; --soft: #b9b6b0; --line: rgba(244, 238, 228, .2); --night: #0a0d14; --panel: rgba(8, 11, 18, .74); --fire: #ff8a4c; --radio: #8fd3ff; --goal: #f6e27a; --bad: #ff6a5c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.5 Barlow, sans-serif; font-variant-numeric: tabular-nums; }
+#stage { position: relative; height: 100vh; min-height: 700px; overflow: hidden; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#stage > :not(#gl) { position: absolute; }
+#stage::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 520px; background: linear-gradient(90deg, rgba(8, 11, 18, .62), rgba(8, 11, 18, 0)); pointer-events: none; z-index: 0; }
+#stage > :not(#gl) { z-index: 1; }
+header { left: 30px; top: 22px; width: 370px; pointer-events: none; text-shadow: 0 0 18px #000a; }
+h1 { margin: 0; font-size: 42px; line-height: 1; font-weight: 600; letter-spacing: -.015em; }
+#lede { margin: 9px 0 0; color: #ddd7cd; font-size: 16.5px; line-height: 1.4; }
+#call { left: 50%; top: 26px; transform: translateX(-50%); font-size: 23px; font-weight: 600; text-align: center; white-space: nowrap; text-shadow: 0 0 16px #000c; }
+#call small { display: block; font-size: 15.5px; font-weight: 400; color: #ddd7cd; }
+#tele { left: 30px; bottom: 256px; margin: 0; display: grid; grid-template-columns: 92px auto; gap: 1px 12px; align-items: baseline; text-shadow: 0 0 12px #000c; }
+#tele dt { color: #d3cdc3; font-size: 15.5px; } #tele dd { margin: 0; font-size: 27px; font-weight: 600; line-height: 1.22; } #tele dd small { font-size: 15.5px; font-weight: 400; color: #d3cdc3; margin-left: 4px; }
+#know { right: 24px; top: 22px; width: 292px; padding: 14px 16px 12px; background: var(--panel); border-radius: 8px; }
+#know h2 { margin: 0; font-size: 17px; font-weight: 600; } #know p { margin: 1px 0 6px; font-size: 14.5px; line-height: 1.35; color: var(--soft); }
+#err { width: 100%; height: 92px; display: block; } #dial { width: 100%; height: 132px; display: block; border-radius: 6px; }
+#know .key { display: flex; gap: 14px; margin-bottom: 12px; } .key span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--ink); } .key .says::before { background: var(--radio); }
+#inset { right: 24px; bottom: 232px; width: 400px; height: 214px; border: 1px solid var(--line); border-radius: 8px; pointer-events: none; }
+#inset span { position: absolute; left: 11px; top: 7px; font-size: 14.5px; text-shadow: 0 0 6px #000, 0 0 3px #000; right: 110px; line-height: 1.25; }
+#inset button { background: rgba(8, 11, 18, .8); position: absolute; right: 7px; top: 7px; pointer-events: auto; padding: 3px 9px; font-size: 14px; }
+.many #inset, .many #know, .many #line { display: none; }
+#end { left: 50%; top: 104px; transform: translateX(-50%); padding: 18px 26px; background: rgba(8, 11, 18, .86); border-radius: 10px; text-align: center; display: none; } #end b { display: block; font-size: 29px; font-weight: 600; line-height: 1.15; } #end p { margin: 5px 0 0; color: #ddd7cd; }
+#line { left: 0; right: 0; bottom: 104px; width: 100%; height: 118px; }
+#bar { left: 0; right: 0; bottom: 0; min-height: 104px; padding: 12px 30px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: rgba(8, 11, 18, .82); font-size: 15.5px; }
+#bar label { display: flex; gap: 7px; align-items: center; color: var(--soft); white-space: nowrap; } #bar output { color: var(--ink); min-width: 46px; } #bar input { width: 96px; accent-color: var(--fire); }
+button, select { font: inherit; color: var(--ink); background: rgba(244, 238, 228, .1); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; } select option { background: #141925; } button:hover { background: rgba(244, 238, 228, .2); }
+button.main { background: var(--fire); color: #1d0d04; border-color: var(--fire); font-weight: 600; } button[aria-pressed="true"] { background: #6d2219; border-color: var(--bad); } .break { display: flex; gap: 6px; }
+:focus-visible { outline: 2px solid var(--goal); outline-offset: 2px; }
+main { max-width: 1180px; margin: 0 auto; padding: 30px 30px 60px; } main section { padding: 54px 0 10px; } main h2 { margin: 0 0 10px; font-size: 31px; line-height: 1.12; font-weight: 600; letter-spacing: -.01em; } main p { max-width: 62ch; color: #d6d1c7; margin: 0 0 14px; }
+#apollo, #scores, #keyhole { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 46px; align-items: start; }
+main svg { width: 100%; height: auto; display: block; } main svg text { font: 400 14px Barlow, sans-serif; fill: var(--soft); } main svg text.on { fill: var(--ink); } main svg text.b { font-weight: 600; fill: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 15.5px; } th { text-align: right; font-weight: 400; color: var(--soft); padding: 5px 0 5px 12px; vertical-align: bottom; } td { text-align: right; padding: 7px 0 7px 12px; border-top: 1px solid rgba(244, 238, 228, .13); } th:first-child, td:first-child { text-align: left; padding-left: 0; } td b { font-weight: 600; } .note { font-size: 14.5px; color: var(--soft); }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 46px; } h3 { margin: 14px 0 4px; font-size: 20px; font-weight: 600; } footer { margin-top: 44px; font-size: 14.5px; color: var(--soft); }
+@media (max-width: 1100px) { #know { width: 236px; } #inset { width: 270px; height: 160px; } header { width: 280px; } h1 { font-size: 32px; } #call { font-size: 18px; top: 150px; } }
+@media (max-width: 760px) { #stage { height: 100svh; min-height: 720px; } header { left: 16px; top: 12px; width: 60vw; } #lede { display: none; } #know { display: none; } #inset { right: 12px; top: 12px; bottom: auto; width: 150px; height: 120px; } #inset span { display: none; } #call { top: 150px; white-space: normal; width: 90vw; } #tele { left: 16px; bottom: 330px; } #line { bottom: 208px; } #bar { padding: 10px 14px; min-height: 208px; font-size: 14px; gap: 6px 10px; } #apollo, #scores, #keyhole, .cols { grid-template-columns: minmax(0, 1fr); } main { padding: 10px 16px 40px; } #table { overflow-x: auto; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
