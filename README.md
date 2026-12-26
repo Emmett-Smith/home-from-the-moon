@@ -1,5 +1,7 @@
 # Home from the Moon: fly a capsule through reentry
 
+**[Open it in your browser](https://emmett-smith.github.io/home-from-the-moon/web/)**. Nothing to install.
+
 A capsule hits the air at 11 km/s with no engine and no wings. It can only roll, which points its small lift up, down or sideways. For about four minutes, glowing plasma blocks GPS and radio. This simulator flies the whole thing in 3D in your browser, with the physics, plasma chemistry, Kalman filter and steering written from scratch.
 
 Open [web/index.html](web/index.html). No install, works offline.
