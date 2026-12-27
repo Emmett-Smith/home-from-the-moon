@@ -58,7 +58,7 @@ const END = 70 * RAD, WAIT = 105 * RAD;
 class Predictor {
   constructor(m, veh) { this.t = R.place(...m.target, CHUTE); this.veh = veh; this.s0 = 60 * RAD; this.sign = 1; this.flips = 0; }
   /* lift straight up through the first drag peak, to soften it; after that the bank slides evenly from s0 to 70 degrees */
-  profile(e0, s0, sign) { const e1 = this.eEnd, sw = this.eUp ?? -1e99; e0 = Math.max(e0, sw); return (e) => e < sw ? 0 : sign * (s0 + (END - s0) * clamp((e - e0) / (e1 - e0), 0, 1)); }
+  profile(e0, s0, sign) { const e1 = this.eEnd, sw = this.eUp ?? -1e99; e0 = Math.max(e0, sw); return (e) => e < sw ? 0 : sign * (s0 + ((this.veh.end ?? END) - s0) * clamp((e - e0) / (e1 - e0), 0, 1)); }
   open(p, v, kD) {                                               // the energy at which a lift-up entry passes its first peak
     const path = []; predict(p, v, () => 0, this.veh, kD, path); let i = 1; while (i < path.length - 1 && !(path[i][8] > 5 && path[i + 1][8] < path[i][8])) i++;
     const r = path[i]; this.eUp = energy([r[1], r[2], r[3]], [r[4], r[5], r[6]]); return path[i][8];
@@ -68,7 +68,7 @@ class Predictor {
     const u = unit(this.t); this.eEnd = MU / len(this.t) - .5 * 200 ** 2 - .5 * OM * OM * (this.t[0] ** 2 + this.t[1] ** 2); void u;
     if (this.eUp === undefined && len(v) < 9000) this.eUp = -1e99; // from orbit the first peak is mild
     if (this.eUp === undefined) { this.open(p, v, kD); } // then, until that peak, keep checking that waiting still leaves room to steer; if not, start turning now
-    if (energy(p, v) < this.eUp && this.miss(p, v, WAIT, 1, kD).along > 0) this.eUp = -1e99;
+    if (energy(p, v) < this.eUp && this.miss(p, v, this.veh.wait ?? WAIT, 1, kD).along > 0) this.eUp = -1e99;
     if (energy(p, v) > this.eUp) this.eUp = -1e99;
     let a = this.s0, fa = this.miss(p, v, a, this.sign, kD).along, b = clamp(a + (fa > 0 ? .06 : -.06), 0, Math.PI), lo = 0, hi = Math.PI, flo = 1e9, fhi = -1e9, best = [Math.abs(fa), a];
     const note = (s, f) => { if (f > 0 && s > lo) { lo = s; flo = f; } if (f <= 0 && s < hi) { hi = s; fhi = f; } if (Math.abs(f) < best[0]) best = [Math.abs(f), s]; };
@@ -89,7 +89,7 @@ class Predictor {
 
 /* ---------- guidance 2: stay near one path worked out before the flight (Apollo's final phase, also used on Mars) ---------- */
 function reference(m, veh) {                                     // the planned path, and how much farther it lands for a small change in height rate, drag or lift
-  const s = R.entry(m.lat, m.lon, R.EI, m.speed, m.angle, m.az), P = new Predictor(m, veh), path = []; P.command(s.p, s.v, 1);
+  const s = m.start || R.entry(m.lat, m.lon, R.EI, m.speed, m.angle, m.az), P = new Predictor(m, veh), path = []; P.command(s.p, s.v, 1);
   const plan = P.profile(energy(s.p, s.v), P.s0, 1); predict(s.p, s.v, plan, veh, 1, path);
   const end = (p, v, extra) => { const r = predict(p, v, (e) => { const c = clamp(Math.cos(plan(e)) + extra, -1, 1); return Math.acos(c); }, veh, 1); return r.down ? r.p : null; };
   const rows = [];
@@ -146,7 +146,7 @@ class Flight {
     const m = this.m = typeof o.mission === "string" ? mission(o.mission) : o.mission, r = this.r = R.rng(o.seed), k = o.spread, air = R.rng(o.seed + 5e6), sen = this.sen = R.rng(o.seed + 9e6);
     this.plan = { ...R.CAPSULE, ...m.veh }; const j = [1 + .03 * r.n() * k, 1 + .05 * r.n() * k, 1 + .005 * r.n() * k];
     this.veh = { ...this.plan, cd: this.plan.cd * j[0], ld: this.plan.ld * j[1] * (o.lift ?? 1), mass: this.plan.mass * j[2] };
-    const d = [r.n(), r.n(), r.n(), r.n(), r.n()].map((x) => x * k), at = R.ahead(m.lat, m.lon, m.az, 3000 * d[0]), s = R.entry(at[0], at[1], R.EI, m.speed + 4 * d[1], m.angle + .05 * d[2] + o.dAngle, m.az + .03 * d[3]);
+    const d = [r.n(), r.n(), r.n(), r.n(), r.n()].map((x) => x * k), at = R.ahead(m.lat, m.lon, m.az, 3000 * d[0]), s = m.start ? R.nudge(m.start, 3000 * d[0], 4 * d[1], .05 * d[2] + o.dAngle, .03 * d[3]) : R.entry(at[0], at[1], R.EI, m.speed + 4 * d[1], m.angle + .05 * d[2] + o.dAngle, m.az + .03 * d[3]);
     this.p = s.p; this.v = s.v; this.p0 = s.p.slice(); this.w = k ? weather(air, o.dens) : { rho: (h) => R.rhoStd(h) * o.dens, wind: (h, p, x) => { x[0] = x[1] = x[2] = 0; return x; } };
     this.target = R.place(...m.target, CHUTE);
     const imu = this.imu = IMU[o.imu], three = (s) => [sen.n() * s, sen.n() * s, sen.n() * s];
@@ -198,7 +198,7 @@ class Flight {
         if (this.n % 50 === 0 && h < 1.1e5) this.nees.push([neesOf(F, sub(this.np, this.p)), this.gps]);
       }
     }
-    const h = R.altitude(this.np), V = len(this.nv), D = -dot(this.fm, unit(this.nv)), [cd] = R.aero(V / R.sound(h)), model = .5 * R.rhoStd(h) * V * V * this.plan.cd * cd * this.plan.area / this.plan.mass; this.Dm = D;
+    const h = R.altitude(this.np), V = len(this.nv), D = -dot(this.fm, unit(this.nv)), [cd] = (this.plan.shape || R.aero)(V / R.sound(h)), model = .5 * R.rhoStd(h) * V * V * this.plan.cd * cd * this.plan.area / this.plan.mass; this.Dm = D;
     if (D > .5) this.kD += (clamp(D / model, .4, 2.2) - this.kD) * .15;
     if (D > 5 && V > 1800) { const L = len(add(this.fm, mul(unit(this.nv), D))); this.kL += (clamp(L / D / this.plan.ld, .5, 1.5) - this.kL) * .05; this.g.veh = this.felt = { ...this.plan, ld: this.plan.ld * this.kL }; }
     if (o.guide === "hand") this.want = o.hand ?? 0; else if (o.guide === "plan") { if (this.want0 === undefined) { this.g.command(this.np, this.nv, 1); this.e0 = energy(this.np, this.nv); this.want0 = this.g.profile(this.e0, this.g.s0, 1); } this.want = this.want0(energy(this.np, this.nv)); }

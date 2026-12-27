@@ -1,91 +1,95 @@
 # Home from the Moon: fly a capsule through reentry
 
-**[Open it in your browser](https://emmett-smith.github.io/home-from-the-moon/web/)**. Nothing to install.
+**[Open the simulator](https://emmett-smith.github.io/home-from-the-moon/web/)** (runs in your browser)
 
-A capsule hits the air at 11 km/s with no engine and no wings. It can only roll, which points its small lift up, down or sideways. For about four minutes, glowing plasma blocks GPS and radio. This simulator flies the whole thing in 3D in your browser, with the physics, plasma chemistry, Kalman filter and steering written from scratch.
+Fly Artemis II home from the Moon at 11 km/s with no engine and no wings. The flight physics, plasma chemistry, Kalman filter, steering and heat shield model are written from scratch, then checked against real NASA flights.
 
-Open [web/index.html](web/index.html). No install, works offline.
+![Artemis II in blackout](screenshots/artemis2.jpg)
 
-![Capsule in blackout](screenshots/blackout.png)
+## Why did NASA change the way home?
 
-Things to try: click the map to move the landing target mid-flight, take the controls yourself, kill the GPS, come in too shallow, or launch 120 capsules at once.
+Artemis I came back in 2022 with more than 100 chips missing from its heat shield. It had dipped into the air, hopped back up to 88 km, and dipped again. NASA blamed gas trapped in the shield and flew Artemis II's crew home without the hop.
 
-![120 capsules: orange have no steering, blue steer](screenshots/many.png)
+I built a model of the shield charring from the outside in and flew it through both returns.
+
+![Cores through both heat shields, with gas pressure at each depth](screenshots/cores.jpg)
+
+[Watch both shields char, from first air to parachutes](screenshots/shields.mp4)
+
+| Gas pressure, Artemis I compared with Artemis II | Typical | 9 in 10 fall within | Artemis I more than 20% worse |
+| --- | ---: | ---: | ---: |
+| All char leaks equally | 1.04× | 1.01 to 1.12× | 0 of 300 |
+| Char that cooked slowly stays sealed | **1.53×** | 1.12 to 2.78× | **276 of 300** |
+
+- **The hop alone explains almost nothing.** It matters only if slowly cooked char stays sealed, which is what NASA found.
+- **The danger is the second dip.** In 282 of 300 cases the pressure peaked there, about 12 minutes in.
+- This tests NASA's explanation. It does not prove it. The real leakiness is not public, so the 300 shields are random draws from wide ranges.
 
 ## Does it match real flights?
 
-NASA published how all 11 crewed Apollo capsules entered (SP-2000-4029). I fed in those numbers and steered for the real splash points.
+My steering gets the real entry point and landing point, and nothing about the route. It is set for one goal: the lowest load on the crew.
 
-| Flight | Peak g, flown | Peak g, simulated | Flight time error |
-| --- | ---: | ---: | ---: |
-| Apollo 8 | 6.84 | 6.88 | 0 s |
-| Apollo 10 | 6.78 | 6.91 | -19 s |
-| Apollo 11 | 6.56 | 6.74 | -29 s |
-| Apollo 12 | 6.57 | 6.56 | -15 s |
-| Apollo 13 | 5.56 | 5.71 | -5 s |
-| Apollo 14 | 6.76 | 6.66 | -32 s |
-| Apollo 15 | 6.23 | 6.34 | +46 s |
-| Apollo 16 | 7.19 | 7.35 | -6 s |
-| Apollo 17 | 6.49 | 6.89 | +3 s |
-| Apollo 7 (from orbit) | 3.33 | 4.35 | +23 s |
-| Apollo 9 (from orbit) | 3.35 | 4.35 | +21 s |
+![Height and load, NASA against this simulation](screenshots/match.jpg)
 
-What does not match:
+| | Artemis I, as flown | Mine | Artemis II, NASA's forecast | Mine |
+| --- | ---: | ---: | ---: | ---: |
+| Bottom of first dip | 60.3 km | 62.6 km | 60.3 km | 61.1 km |
+| Top of the rise | 87.7 km | 85.3 km | 64.2 km | 64.3 km |
+| Peak load, first dip | 4.0 g | 3.8 g | 3.9 g | 3.8 g |
+| Peak load, second dip | 3.9 g | 4.5 g | 3.6 g | 3.7 g |
+| Time to parachute height | 952 s | 956 s | 595 s | 605 s |
 
-- From orbit my steering pulls about 1 g more than Apollo did.
-- Total heat is about 29% below NASA's figures. Peak heating is within 10% on eight Moon flights and 23% high on Apollo 16.
-- Apollo 8's published entry point is 140 nautical miles closer to its splash point than its published range. My steering overshoots there by 65 km. It reaches the other ten within 200 m.
-- Apollo 7's entry point is printed as 29.92 S, 92.62 E. Its range only fits 29.92 N, 92.62 W, so I used that.
+With random air, wind and sensor errors, all 200 Artemis test flights opened parachutes within 800 m of the target.
+
+**Eleven Apollo flights** ([NASA SP-2000-4029](https://history.nasa.gov/SP-4029/)): peak load is within 0.4 g on all nine Moon returns, and about 1 g too high on the two from orbit. Flight times are within 46 seconds. Total heat is 29% low.
+
+## Things to try
+
+Move the landing target mid-flight, take the controls yourself, kill the GPS, come in too shallow, or fly Artemis I with Apollo's 1960s steering and watch it fall short.
+
+![Artemis I at the top of its hop](screenshots/hop.jpg)
 
 ## How close does it land?
 
-5,720 test flights with random air, wind, sensor errors and entry errors. Distance from the target when the parachutes open, 200 flights for each number.
+5,720 flights of an Apollo capsule with random air, wind, sensor and entry errors, 200 for each number.
 
 | | Predict and correct: typical | 19 in 20 within | Apollo's fixed plan: typical | 19 in 20 within |
 | --- | ---: | ---: | ---: | ---: |
 | Normal day | 190 m | 690 m | 230 m | 780 m |
 | Air 30% thicker | 400 m | 1.0 km | 330 m | 1.0 km |
-| Air 30% thinner | 110 m | **460 m** | 160 m | 1.3 km |
-| 25% less lift | 170 m | 610 m | 180 m | 600 m |
-| 0.6° too steep | 210 m | **810 m** | 270 m | 3.9 km |
-| 0.4° too shallow | 210 m | 770 m | 200 m | 730 m |
 | Target moved 400 km mid-flight | 220 m | **760 m** | 12 km | 42 km |
-| GPS never comes back | 600 m | 1.5 km | 660 m | 1.6 km |
 | No GPS, cheap motion sensor | 3.1 km | 9.1 km | 3.3 km | 10 km |
-| Same, without the filter | 3.2 km | 9.2 km | 3.3 km | 10 km |
-| Skip to 5,600 km | 250 m | 2.7 km | 200 m | **790 m** |
-| Return from a space station | 210 m | 630 m | 210 m | 850 m |
 
-With nobody steering, a normal day misses by about 1,070 km.
-
-- On ordinary days the 1960s method is about as good as the modern one. The modern one wins when the plan changes or the entry is off. The old one is steadier on the long skip.
-- With no GPS and a cheap sensor, the filter cuts the largest position error from 6.7 to 3.8 km, but landing misses barely change.
-- The way in is 1.8 degrees wide: shallower than 5.2° can bounce back into space, steeper than 7° passes 10 g.
-
-![Map with every place still in reach](screenshots/map.png)
+With nobody steering, a normal day misses by about 1,070 km. The page has all twelve cases.
 
 ## How it works
 
-1. **Physics** (`sim.js`). Gravity of a flattened, turning Earth. The 1976 US Standard Atmosphere, plus random density and wind the computer never sees.
-2. **Plasma.** The shock heats air to about 11,000 K. The code finds the balance of nine kinds of particle from their energy levels, across a shock that conserves mass, momentum and energy. If electrons near the antennas pass the limit for the GPS frequency, GPS is off.
-3. **Kalman filter** (`flight.js`). 16 numbers: errors in position, speed, platform tilt, two sensor drifts, and the air forecast. In blackout it adds up motion sensor readings and uses drag as an altimeter.
-4. **Predict and correct.** Hold lift up through the first drag peak. Then, once a second, simulate the rest of the flight several times and pick the roll that lands on target. Roll to the other side when that side alone would nearly cancel the sideways error.
-5. **Apollo's fixed plan.** Work out one path beforehand, and how far the landing moves for a small change in drag, climb rate or lift. In flight, correct small departures from it. Mars rovers used the same idea.
-6. Both share the last leg, below 700 m/s: find where the capsule would fall with no lift, and point the lift from there to the target.
+1. **Physics** (`sim.js`). A flattened, turning Earth and the 1976 Standard Atmosphere, plus random density and wind the computer never sees.
+2. **Plasma.** Nine kinds of particle in balance behind the shock wave. Too many free electrons, and GPS cuts out.
+3. **Kalman filter** (`flight.js`). 16 numbers. In blackout it adds up motion sensor readings and uses drag as an altimeter.
+4. **Steering.** Once a second, simulate the rest of the flight several times and pick the roll that lands on target.
+5. **Heat shield** (`shield.js`). Heat, char, gas and pressure in thin layers. Properties come from [NASA CR-1980](https://ntrs.nasa.gov/citations/19720011302) (1972).
+6. **Reading NASA's file** (`artemis2.js`). NASA's [Artemis II file](https://www.nasa.gov/missions/artemis/artemis-2/track-nasas-artemis-ii-mission-in-real-time/) gives position, speed and weight each second. Taking out gravity leaves the air's push, which reveals Orion's lift, drag and every roll NASA planned.
+7. **Artemis I** (`data/read_charts.py`). Flown curves read off the charts in [NASA's flight report](https://ntrs.nasa.gov/citations/20240000024).
 
-## Honest limits
+## What is wrong or uncertain
 
-- The capsule is a point that holds a steady tilt. No wobble or thruster fuel. Drag and lift are rounded from Apollo reports.
-- The share of electrons reaching the antennas is not computed. Two numbers are set so blackout matches Apollo 11's flight plan. On Apollo 10, 12, 14, 15 and 16, blackout then starts within 2 seconds of the plan but ends 9 to 41 seconds early.
-- The filter is told the right sensor noise. It is a bit too cautious: its squared error averages 2.0, and 3 is ideal.
-- Steering was tuned on seeds 1 to 60. A first full test (seeds 10,001 up) showed it reacting too late to some shallow entries: at 5.6° it lost 23 of 40. After that fix, everything was run once more on new seeds (20,001 up). Those are the numbers above.
+- NASA's Artemis II file was made hours before landing. It is a forecast, not a recording.
+- Orion's lift and drag come from that file, so matching Artemis II is partly circular. Artemis I is the fair test. Its entry weight is not published, so I estimated it.
+- The steering was set on four practice flights of each Artemis mission.
+- The shield model misses NASA's four 1972 furnace tests by 158 °C typically (39 readings, up to 1,400 °C), and chars up to a quarter too deep. A fifth test is left out because its printed axis skips a number.
+- It uses Apollo's Avcoat, not Orion's, and predicts pressure, not cracks. It says nothing about absolute pressure.
+- Blackout on Artemis II lasts 4 to 5 minutes here. NASA planned for six.
+- The capsule is a point that holds a steady tilt: no wobble, no thruster fuel.
 
 ## Run it
 
 ```bash
-node --test tests/test.js
-node apollo.js                                          # the Apollo comparison
-node montecarlo.js run 0 1 && node montecarlo.js merge  # all 5,720 flights, about 20 minutes on one core
+node --test tests/test.js tests/artemis.test.js
+node artemis.js      # both Artemis returns against NASA
+node apollo.js       # eleven Apollo returns
+node oven.js         # heat shield against the furnace tests
+node shield_study.js 0 1 && node shield_study.js merge 1   # 300 shields, about 8 minutes
 ```
 
-Needs Node 18 or later and nothing else. Earth image: NASA Blue Marble. Drawing: [three.js](https://threejs.org) (MIT). Font: Barlow (OFL). Built with AI assistance.
+Needs Node 18 or later and nothing else. All sources are public NASA releases. Earth image: NASA Blue Marble. Drawing: [three.js](https://threejs.org) (MIT). Font: Barlow (OFL). Built with AI assistance. Not affiliated with NASA.

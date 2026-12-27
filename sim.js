@@ -55,7 +55,7 @@ function aero(mach) { // hypersonic values hold above Mach 6, then follow the pu
 const g3 = [0, 0, 0];
 function force(p, v, bank, veh, dens, wind, out) {
   const ax = v[0] - wind[0], ay = v[1] - wind[1], az = v[2] - wind[2], V = Math.sqrt(ax * ax + ay * ay + az * az), r = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
-  const h = r - RE * (1 - FLAT * (p[2] / r) ** 2), [kd, kl] = aero(V / sound(h)), D = .5 * dens * V * V * veh.cd * kd * veh.area / veh.mass, L = D * veh.ld * kl;
+  const h = r - RE * (1 - FLAT * (p[2] / r) ** 2), [kd, kl] = (veh.shape || aero)(V / sound(h)), D = .5 * dens * V * V * veh.cd * kd * veh.area / veh.mass, L = D * veh.ld * kl;
   const x = ax / V, y = ay / V, z = az / V, ux = p[0] / r, uy = p[1] / r, uz = p[2] / r, s = ux * x + uy * y + uz * z;
   let nx = ux - s * x, ny = uy - s * y, nz = uz - s * z; const n = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1e-9; nx /= n; ny /= n; nz /= n;
   const rx = y * nz - z * ny, ry = z * nx - x * nz, rz = x * ny - y * nx, c = Math.cos(bank) * L, q = Math.sin(bank) * L; // r: to the capsule's right
@@ -134,8 +134,15 @@ function entry(lat, lon, h, speed, gamma, azimuth) {            // speed, angle 
   const v = add(add(mul(u, speed * Math.sin(g)), mul(e, speed * Math.cos(g) * Math.sin(a))), mul(n, speed * Math.cos(g) * Math.cos(a)));
   return { p, v: [v[0] + OM * p[1], v[1] - OM * p[0], v[2]] };
 }
+/* the same kind of errors for a start given as a position and velocity: farther along, faster, steeper, turned */
+function nudge(s, along, dv, da, dz) {
+  if (!along && !dv && !da && !dz) return { p: s.p.slice(), v: s.v.slice() };
+  const u = unit(s.p), vi = [s.v[0] - OM * s.p[1], s.v[1] + OM * s.p[0], s.v[2]], V = len(vi), c = unit(cross(u, vi)), f = cross(c, u), g = Math.asin(dot(vi, u) / V) + da * RAD, a = dz * RAD, r = len(s.p), t = along / r;
+  const p = mul(add(mul(u, Math.cos(t)), mul(f, Math.sin(t))), r), u2 = unit(p), f2 = cross(c, u2), h = add(mul(f2, Math.cos(a)), mul(c, -Math.sin(a))), w = mul(add(mul(u2, Math.sin(g)), mul(h, Math.cos(g))), V + dv);
+  return { p, v: [w[0] + OM * p[1], w[1] - OM * p[0], w[2]] };
+}
 const EI = 121920;                                              // 400,000 feet
 function ahead(lat, lon, az, range) { const d = range / 6371000, a = lat * RAD, b = az * RAD, s = Math.asin(Math.sin(a) * Math.cos(d) + Math.cos(a) * Math.sin(d) * Math.cos(b)); return [s / RAD, lon + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(a), Math.cos(d) - Math.sin(a) * Math.sin(s)) / RAD]; }
 
-return { MU, RE, OM, G0, RAD, EI, CAPSULE, GPS, SBAND, dot, len, cross, mul, add, sub, unit, clamp, rng, rhoStd, sound, scaleHeight, spread, surface, altitude, place, latlon, arc, gravity, aero, force, deriv, CALM, thermo, SP, equilibrium, shock, plasma, wake, critical, heating, entry, ahead };
+return { MU, RE, FLAT, OM, G0, RAD, EI, CAPSULE, GPS, SBAND, dot, len, cross, mul, add, sub, unit, clamp, rng, rhoStd, sound, scaleHeight, spread, surface, altitude, place, latlon, arc, gravity, aero, force, deriv, CALM, thermo, SP, equilibrium, shock, plasma, wake, critical, heating, entry, nudge, ahead };
 });

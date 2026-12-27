@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fly a capsule home from the Moon</title>
-<link rel="stylesheet" href="style.css?2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <section id="stage">
@@ -25,7 +25,7 @@
   <canvas id="line" aria-label="Height over the whole flight, with the radio blackout shaded"></canvas>
   <div id="bar">
     <button id="go" class="main">Start over</button><button id="pause">Pause</button>
-    <label>Coming from <select id="mission"><option value="moon">the Moon</option><option value="skip">the Moon, with a skip</option><option value="station">a space station</option></select></label>
+    <label>Coming from <select id="mission"><option value="artemis2">the Moon: Artemis II, 2026</option><option value="artemis1">the Moon: Artemis I, 2022</option><option value="moon">the Moon: Apollo capsule</option><option value="skip">the Moon: Apollo, with a skip</option><option value="station">a space station: Apollo</option></select></label>
     <label>Steering <select id="guide"><option value="predict">Predict and correct</option><option value="follow">Apollo's fixed plan</option><option value="hand">You</option><option value="plan">Nobody</option></select></label>
     <label>Entry angle <input id="angle" type="range" min="-1.5" max="1.5" step="0.1" value="0"><output id="anglev"></output></label>
     <label>Air <input id="air" type="range" min="0.6" max="1.4" step="0.05" value="1"><output id="airv"></output></label>
@@ -34,8 +34,20 @@
     <button id="many">120 flights at once</button>
   </div>
 </section>
+<section id="shield">
+  <div class="top"><h2>Why NASA changed the way home</h2>
+    <p>Artemis I came back with its heat shield chipped in more than 100 places. It had dipped into the air, hopped back up to 88 km, then dipped again. For Artemis II, with a crew on board, NASA took out the hop. These are 4 cm deep cores through both shields, on the same clock.</p></div>
+  <div id="cores"><canvas id="slab" aria-label="Two cutaway blocks of heat shield, charring from the top as each capsule comes home"></canvas>
+    <span class="tag" id="tchar">char</span><span class="tag" id="tfresh">unburned</span><span class="tag" id="twall">capsule wall</span><span class="tag" id="tgas">gas pressure<br>at each depth</span>
+    <div class="core" id="core0"><b>Artemis I, with the hop</b><p></p></div><div class="core" id="core1"><b>Artemis II, no hop</b><p></p></div></div>
+  <div class="deck"><div class="ctl"><button id="run" class="main">Play</button><span id="when">1:00</span><input id="scrub" type="range" min="0" max="948" step="1" value="60" aria-label="Time since first air"></div>
+    <canvas id="press" aria-label="Heating and gas pressure over time for both missions"></canvas></div>
+  <div class="say"><div class="choose"><span>Char that cooked slowly</span><button data-char="sealed" aria-pressed="true">stays sealed</button><button data-char="leaky" aria-pressed="false">leaks like the rest</button></div><p id="verdict"></p>
+    <p class="note" id="shieldnote"></p></div>
+</section>
 <main>
-  <section id="apollo"><div><h2>Does the physics match real flights?</h2><p>NASA published how each crewed Apollo capsule entered: position, speed, angle, weight. I fed those numbers in and steered for the real splash point.</p><p id="apollotext"></p></div><div id="apollochart"></div></section>
+  <section id="artemis"><div><h2>Does it match real flights?</h2><p id="artemistext"></p><p id="artemisnote" class="note"></p></div><div id="artemischart"></div></section>
+  <section id="apollo"><div><h2>And Apollo?</h2><p>NASA published how each crewed Apollo capsule entered: position, speed, angle, weight. I fed those numbers in and steered for the real splash point.</p><p id="apollotext"></p></div><div id="apollochart"></div></section>
   <section id="scores"><div><h2>How close does it land?</h2><p id="scoretext"></p><div id="scatter"></div></div><div id="table"></div></section>
   <section id="keyhole"><div><h2>How narrow is the way in?</h2><p id="keytext"></p></div><div id="keychart"></div></section>
   <section id="how"><h2>How it works</h2><div class="cols">
@@ -43,11 +55,13 @@
     <div><h3>Blackout</h3><p>Air behind the shock wave reaches 11,000 K and breaks into ions and free electrons. I solve that chemistry from quantum energy levels for nine kinds of particle. Above a certain electron density, radio cannot get through.</p></div>
     <div><h3>Knowing where it is</h3><p>A Kalman filter tracks 16 errors: position, speed, platform tilt, two kinds of sensor drift, and how wrong the air forecast is. In blackout it adds up motion sensor readings, and uses drag as an altimeter: thicker air than expected means lower, or a denser day.</p></div>
     <div><h3>Steering</h3><p>Once a second, <b>predict and correct</b> simulates the rest of the flight several times and picks the roll that lands on target. <b>Apollo's fixed plan</b> follows a path worked out in advance and corrects small departures from it. Both roll from side to side to cancel sideways drift.</p></div>
+    <div><h3>Heat shield</h3><p>The shield is solved as a line of thin layers from the surface to the capsule wall. Heat soaks in, resin breaks down into char and gas at the rate NASA measured for Apollo's Avcoat, and the gas squeezes out through the pores (Darcy's law). The surface glows, burns away, and is partly shielded by the gas it blows out.</p></div>
+    <div><h3>Reading NASA's file</h3><p>NASA's Artemis II file lists position, speed and weight every second. Taking out gravity leaves the push of the air. Its size gives drag and lift. Its direction gives the roll angle, so the file reveals every steering move NASA planned.</p></div>
   </div></section>
   <section id="limits"><h2>What this is not</h2><p id="limittext"></p></section>
-  <footer>Physics, chemistry, filter and steering are plain JavaScript with no libraries. three.js draws the picture. Earth image: NASA Blue Marble. Apollo data: NASA SP-2000-4029. Built with AI assistance.</footer>
+  <footer>Physics, chemistry, filter and steering are plain JavaScript with no libraries. three.js draws the picture. Earth image: NASA Blue Marble. Apollo data: NASA SP-2000-4029. Artemis I: Rea, McNamara and Kane, AAS 24-174. Artemis II: NASA's public trajectory files. Avcoat: NASA CR-1980. Built with AI assistance.</footer>
 </main>
-<script src="three.js"></script><script src="earth.js"></script><script src="../sim.js"></script><script src="../flight.js"></script><script src="results.js"></script>
-<script src="scene.js"></script><script src="view.js"></script><script src="charts.js"></script>
+<script src="three.js?v=2"></script><script src="earth.js?v=2"></script><script src="../sim.js?v=2"></script><script src="../flight.js?v=2"></script><script src="../data/orion_data.js?v=2"></script><script src="../orion.js?v=2"></script><script src="../shield.js?v=2"></script><script src="../history.js?v=2"></script><script src="results.js?v=2"></script>
+<script src="scene.js?v=2"></script><script src="view.js?v=2"></script><script src="charts.js?v=2"></script><script src="artemis-data.js?v=2"></script><script src="more.js?v=2"></script><script src="shield-view.js?v=2"></script>
 </body>
 </html>
